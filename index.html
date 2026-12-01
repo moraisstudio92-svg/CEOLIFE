@@ -424,8 +424,8 @@ small{font-size:12px}
 /* ================== DADOS ================== */
 const DAY = 840;            // segundos reais por dia de jogo
 const SAVE_KEY = 'ceo_imperio_v01';
-const VERSION = '1.11';
-const UPDATE_NOTE = 'Novas empresas: Pet Shop 🐶 e Estúdio de Tatuagem 🖋️ + banco e bicicleta fora da entrada do estacionamento';
+const VERSION = '1.12';
+const UPDATE_NOTE = 'Sala arrumada: sentar no sofá, mesa reta com cadeiras, TV fora da porta';
 
 const RAMOS = {
   alim:{nome:'Alimentação',e:'🍔',cor:'#ff8a4c',custo:3000,aluguel:60,base:320,sm:1.0,
@@ -3299,7 +3299,7 @@ function lifeTick(){const fc=familyCost();if(fc>0)S.money-=fc}
 function homeLvl(){const h=homeS();return h.lot?h.lvl:0}
 function homeLayout(){
   const lv=homeLvl(),f=famS();const big=lv>=2;const W=big?10:7,D=big?7.2:6.5;const kids=f.kids.length;
-  const L={lv,big,W,D,door:big?[4.4,5.4]:[3.3,4.1],hub:big?[5,4.6]:[3.7,4.2],gate:big?[4.9,8.6]:[3.7,8.6],objs:[],walls:[],rooms:[]};
+  const L={lv,big,W,D,door:big?[4.4,5.4]:[3.3,4.1],hub:big?[5.1,5.7]:[3.7,4.2],gate:big?[4.9,8.6]:[3.7,8.6],objs:[],walls:[],rooms:[]};
   const O=(id,k,x,y,w,d,h,use,face,extra)=>L.objs.push(Object.assign({id,k,x,y,w,d,h,use,face},extra||{}));
   if(!big){
     L.rooms=[{x:0,y:0,w:3,d:3,f:'wood'},{x:3,y:0,w:2.2,d:2.4,f:'tile'},{x:5.2,y:0,w:1.8,d:2.4,f:'bath'},{x:0,y:3,w:7,d:3.5,f:lv?'wood2':'ceramic'},{x:3,y:2.4,w:4,d:.6,f:'ceramic'}];
@@ -3310,10 +3310,11 @@ function homeLayout(){
     O('stove','stove',3.9,.25,.65,.55,30,[4.2,1.3],'br');
     O('fridge','fridge',4.55,.25,.6,.6,60,[4.85,1.35],'br');
     O('shower','shower',6.05,.25,.8,.8,64,[6.45,.65],'fl');O('toilet','toilet',5.35,.3,.5,.55,16,null);
-    O('table','table',4.7,3.5,.9,.9,22,[5.15,4.75],'br',{chairs:[[5.15,4.75],[5.15,3.25]]});
-    O('tv','tvset',1.2,3.05,1.2,.3,24,null);
-    O('sofa','sofa',.9,4.9,1.9,.75,14,[1.85,5.15],'br');
-    if(kids)O('crib','crib',.25,3.25,.75,.85,14,null);
+    O('table','table',4.9,3.6,1.0,.9,22,[5.4,4.72],'br',{chairs:[[5.4,4.72],[5.4,3.38]]});
+    O('ch1','chair',5.2,4.52,.4,.4,12,null,null,{cx:5.4,cy:4.72,back:'s'});O('ch2','chair',5.2,3.18,.4,.2,12,null,null,{cx:5.4,cy:3.38,back:'n'});
+    O('tv','tvset',.2,3.08,1.2,.3,24,null);
+    O('sofa','sofa',.1,4.75,1.9,.75,14,[1.05,5.12],'br');
+    if(kids)O('crib','crib',5.95,5.35,.75,.85,14,null);
   }else{
     L.rooms=[{x:0,y:0,w:3.6,d:3.4,f:'wood'},{x:3.6,y:0,w:4.4,d:2.6,f:lv>=3?'marble':'tile'},{x:8,y:0,w:2,d:2.6,f:'bath'},{x:0,y:3.4,w:10,d:3.8,f:lv>=3?'marble':'wood2'},{x:3.6,y:2.6,w:6.4,d:.8,f:lv>=3?'marble':'wood2'}];
     L.walls=[[0,3.4,3.6,3.4,[[2.6,3.4]]],[3.6,0,3.6,3.4,[]],[8,0,8,2.6,[[1,1.7]]],[8,2.6,10,2.6,[]]];
@@ -3323,9 +3324,10 @@ function homeLayout(){
     O('stove','stove',5.2,.25,.7,.6,30,[5.55,1.4],'br');
     O('fridge','fridge',6.1,.25,.75,.65,66,[6.48,1.45],'br');
     O('shower','shower',9.05,.25,.85,.85,66,[9.45,.65],'fl');O('toilet','toilet',8.3,.3,.5,.55,16,null);
-    O('table','table',4.4,3.6,1.4,.9,22,[5.1,4.85],'br',{chairs:[[4.75,4.85],[5.45,4.85],[4.75,3.4],[5.45,3.4]]});
-    O('tv','tvset',1.4,3.45,1.4,.3,26,null);
-    O('sofa','sofa',1.5,6.1,2.2,.8,14,[2.6,6.35],'br');
+    O('table','table',4.4,3.6,1.4,.9,22,[5.45,4.72],'br',{chairs:[[5.45,4.72],[4.75,3.38],[4.75,4.72],[5.45,3.38]]});
+    for(const [i,cx,cy,bk] of [[1,4.75,4.72,'s'],[2,5.45,4.72,'s'],[3,4.75,3.38,'n'],[4,5.45,3.38,'n']])O('ch'+i,'chair',cx-.2,bk==='s'?cy-.2:cy-.2,.4,bk==='s'?.4:.2,12,null,null,{cx,cy,back:bk});
+    O('tv','tvset',1.0,3.48,1.4,.3,26,null);
+    O('sofa','sofa',.95,5.45,2.2,.8,14,[2.05,5.87],'br');
     O('desk','desk',.25,4.3,.6,1.2,24,[1.15,4.9],'bl');O('books','books',.2,3.55,.35,.65,62,[.95,3.9],'bl');
     if(lv>=3){O('gym','gym',8.5,2.85,.7,1.4,10,[8.85,3.5],'fl');
       L.walls.push([7.4,4.6,7.4,7.2,[[.8,1.6]]],[7.4,4.6,10,4.6,[]]);L.rooms.push({x:7.4,y:4.6,w:2.6,d:2.6,f:'carpet'});
@@ -3390,7 +3392,7 @@ function drawHomeStatic(ctx,L,cP){
   poly(ctx,[P(W,0),P(W,D),P(W,D,-8),P(W,0,-8)],'#6e665c');poly(ctx,[P(0,D),P(W,D),P(W,D,-8),P(0,D,-8)],'#8a8174');
   for(const r of L.rooms)floorStyle(ctx,r);
   // tapete da sala
-  {const rx=L.big?1.2:.8,ry=L.big?4.6:3.9;flat(ctx,rx,ry,L.big?2.8:2.2,1.4,0,'#b8574a');flat(ctx,rx+.1,ry+.1,(L.big?2.8:2.2)-.2,1.2,0,'#d4785f')}
+  {const rx=L.big?.95:.15,ry=L.big?3.95:3.5,rw=L.big?2.2:2.0,rd=L.big?1.35:1.1;flat(ctx,rx,ry,rw,rd,0,'#b8574a');flat(ctx,rx+.1,ry+.1,rw-.2,rd-.2,0,'#d4785f')}
   poly(ctx,[P(0,0),P(W,0),P(W,.4),P(.4,.4)],'rgba(20,15,10,.14)');poly(ctx,[P(0,0),P(.4,.4),P(.4,D),P(0,D)],'rgba(20,15,10,.12)');
   // paredes do fundo e da esquerda
   const wc=['#efe6d6','#efe6d6','#e9ecef','#f2ece3','#f4efe6'][L.lv];
@@ -3414,7 +3416,7 @@ function drawHomeStatic(ctx,L,cP){
 /* ---------- pessoas da casa ---------- */
 function famSpots(L,h){const f=famS();const night=h>=22||h<6.5;const out=[];
   const bed=L.objs.find(o=>o.k==='bed');
-  if(f.partner){const p={who:'p',L:lookToL(f.partner.look,5)};if(night)p.sleep=bed;else{const k=Math.floor(h/1.6)%3;const tb=L.objs.find(o=>o.k==='table'),sf=L.objs.find(o=>o.k==='sofa'),st=L.objs.find(o=>o.k==='stove');const ch=[[sf,'sit',[sf.use[0]+.7,sf.use[1]],'br','idle'],[tb,'sit',tb.chairs[1],'fl','type'],[st,'stand',st.use,'br','stir']][k];p.pos=ch[2];p.pose=ch[1];p.face=ch[3];p.act=ch[4];if(k===2)p.cook=st}out.push(p)}
+  if(f.partner){const p={who:'p',L:lookToL(f.partner.look,5)};if(night)p.sleep=bed;else{const k=Math.floor(h/1.6)%3;const tb=L.objs.find(o=>o.k==='table'),sf=L.objs.find(o=>o.k==='sofa'),st=L.objs.find(o=>o.k==='stove');const ch=[[sf,'sit',[sf.use[0]+.6,sf.use[1]],'br','idle'],[tb,'sit',tb.chairs[1],'fl','type'],[st,'stand',st.use,'br','stir']][k];p.pos=ch[2];p.pose=ch[1];p.face=ch[3];p.act=ch[4];if(k===2)p.cook=st}out.push(p)}
   f.kids.forEach((kd,i)=>{const q={who:'k'+i,L:lookToL(kd.look,9+i),kid:1};const kb=L.objs.find(o=>o.k==='kbed'&&o.id==='kbed'+i)||L.objs.find(o=>o.k==='crib');if(night&&kb)q.sleep=kb;else{const a=performance.now()/1000*.35+i*2.2;const c=L.big?[2.6,5.3]:[1.9,4.6];q.pos=[c[0]+Math.cos(a)*.9,c[1]+Math.sin(a)*.45];q.pose='walk';q.face=Math.sin(a)>0?'fl':'br';q.act='walk'}out.push(q)});
   return out}
 /* ---------- tarefas ---------- */
@@ -4473,6 +4475,36 @@ function neonSign(ctx,x,y,t,on){const [px,py]=P(x,y);softShadow(ctx,px,py,9,3,.3
     const [dx,dy]=P(1.2,6.6);ell(ctx,dx,dy,12,5,'#8a5a3a');ell(ctx,dx,dy-1.5,9,3.4,'#e8d6b0')}});
   if(c.ramo==='tatu')list.push({d:.4+2.1,f:()=>{box(ctx,.15,1.05,.5,1.95,9,'#151518',0,'#2a2a30');box(ctx,.15,1.05,.14,1.95,16,'#151518',9);
     for(let i=0;i<4;i++){const y0=.9+i*1.1;vy(ctx,y0,y0+.7,.03,46,70,'#e9e2d0');vy(ctx,y0+.06,y0+.64,.04,49,67,['#c8322a','#2f6bd8','#1b1b1f','#2fa38a'][i]);}}})}}
+
+/* ================== v1.12: sala arrumada — mesa reta, cadeiras de verdade, sofá e TV no lugar ================== */
+function seatDrop(x,y,pose,sc){if(pose!=='sit')return 0;sc=sc||1;try{const L=homeLayout();for(const o of L.objs){
+  if(o.k==='sofa'&&x>=o.x-.05&&x<=o.x+o.w+.05&&y>=o.y-.05&&y<=o.y+o.d+.05)return Math.max(0,17*sc-10);
+  if(o.k==='chair'&&Math.hypot(x-o.cx,y-o.cy)<.12)return Math.max(0,17*sc-12.5)}}catch(e){}return 0}
+function hTable(ctx,o,st){const {x,y,w,d,h}=o;const top='#a8754a',side='#7f5434',leg='#6a4428';
+  for(const [lx,ly] of [[x+.07,y+.07],[x+w-.15,y+.07],[x+.07,y+d-.15],[x+w-.15,y+d-.15]])box(ctx,lx,ly,.08,.08,h-3,leg);
+  box(ctx,x,y,w,d,3,side,h-3,top);
+  ctx.strokeStyle='rgba(255,230,190,.25)';ctx.lineWidth=.8;ctx.beginPath();for(let k=1;k<4;k++){const a=P(x+.05,y+d*k/4,h),b=P(x+w-.05,y+d*k/4,h);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}ctx.stroke();
+  flat(ctx,x+w*.2,y+d*.35,w*.6,d*.3,h+.2,'rgba(230,220,200,.9)');
+  for(const c of o.chairs||[]){const px=c[0],py=c[1]<y?y+.2:y+d-.2;const [qx,qy]=P(px,py,h);ell(ctx,qx,qy,4.4,2.2,'#ffffff');ell(ctx,qx,qy-.4,2.6,1.2,st.on?'#d8412f':'#efe9dc')}
+  const [px,py]=P(x+w/2,y+d/2,h);rrect(ctx,px-1.6,py-6,3.2,6,1,'rgba(180,220,240,.85)');ell(ctx,px,py-6,1.6,.7,'#e8f4fa')}
+function hChair(ctx,o){const cx=o.cx,cy=o.cy,s=.17,sh=12;const wood='#7a5236',light='#9a6a44';
+  for(const [lx,ly] of [[cx-s,cy-s],[cx+s-.05,cy-s],[cx-s,cy+s-.05],[cx+s-.05,cy+s-.05]])box(ctx,lx,ly,.05,.05,sh-2,wood);
+  const back=()=>{const by=o.back==='s'?cy+s-.06:cy-s;box(ctx,cx-s,by,s*2,.06,16,wood,sh,light);for(let k=0;k<2;k++)vx(ctx,cx-s+.04,cx+s-.04,o.back==='s'?by+.06:by,sh+5+k*6,sh+7+k*6,'rgba(0,0,0,.12)')};
+  if(o.back==='n')back();box(ctx,cx-s,cy-s,s*2,s*2,2,wood,sh-2,light);if(o.back==='s')back()}
+function hSofa(ctx,o){const {x,y,w,d}=o;const c='#4f73c9',dk=shade(c,.78),lt=shade(c,1.14);
+  softShadow(ctx,...P(x+w/2,y+d/2),w*26,d*14,.25);
+  box(ctx,x+.06,y+.06,.08,.08,3,'#3a2a20');box(ctx,x+w-.14,y+.06,.08,.08,3,'#3a2a20');
+  box(ctx,x,y,w,d,6,dk,3,shade(c,.9));
+  const bd=.24;const n=w>2?3:2;const cw=(w-.44)/n;
+  for(let i=0;i<n;i++)box(ctx,x+.22+i*cw+.02,y+.04,cw-.04,d-bd-.02,4,c,9,lt);
+  box(ctx,x,y+d-bd,w,bd,13,c,9,lt);for(let i=0;i<n;i++)box(ctx,x+.22+i*cw+.03,y+d-bd-.08,cw-.06,.1,10,shade(c,1.05),11,shade(c,1.2));
+  box(ctx,x,y,.22,d,9,shade(c,.95),9,lt);box(ctx,x+w-.22,y,.22,d,9,shade(c,.95),9,lt);
+  const [ax,ay]=P(x+.4,y+d-bd-.1,20);ctx.save();ctx.translate(ax,ay);ctx.rotate(-.25);rrect(ctx,-4,-4,8,8,2,'#f2c14a');ctx.restore()}
+{const _hd=hobjDraw;hobjDraw=function(ctx,o,st,t){
+  if(o.k==='table'){hTable(ctx,o,st||{});return}
+  if(o.k==='chair'){hChair(ctx,o);return}
+  if(o.k==='sofa'){hSofa(ctx,o);return}
+  return _hd(ctx,o,st,t)}}
 
 /* ================== MÚSICA (renderizada em áudio, toca no primeiro toque) ================== */
 const Music={el:null,on:(()=>{try{return localStorage.getItem('ceo_music')!=='0'}catch(e){return true}})(),want:false,fade:null,
