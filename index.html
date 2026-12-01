@@ -424,8 +424,8 @@ small{font-size:12px}
 /* ================== DADOS ================== */
 const DAY = 840;            // segundos reais por dia de jogo
 const SAVE_KEY = 'ceo_imperio_v01';
-const VERSION = '1.13';
-const UPDATE_NOTE = 'Jogo mais leve (não trava), dormir na cama de verdade e casa com mais detalhes';
+const VERSION = '1.14';
+const UPDATE_NOTE = 'Sentar certo no sofá e nas cadeiras e caminhar sem atravessar os móveis';
 
 const RAMOS = {
   alim:{nome:'Alimentação',e:'🍔',cor:'#ff8a4c',custo:3000,aluguel:60,base:320,sm:1.0,
@@ -3530,7 +3530,7 @@ function homeDynamic(ctx,L,t,list,hits,hr,ea){
   for(let u=0;u<D-.01;u+=.5){const a=u,b=Math.min(D,u+.5);lw(()=>{box(ctx,W-.12,a,.12,b-a,12,'#d9cfbe')},W+a+.5)}
   lw(()=>{box(ctx,door[0],D-.1,door[1]-door[0],.06,2,'#7a5236')},door[0]+D+.6);
   // móveis
-  for(const o of L.objs){add(o.x+o.w+o.y+o.d-.2,()=>hobjDraw(ctx,o,{sleep:sleepers[o.id],on:st[o.id]&&st[o.id].on,inside:st[o.id]&&st[o.id].inside},t));
+  for(const o of L.objs){const so={sleep:sleepers[o.id],on:st[o.id]&&st[o.id].on,inside:st[o.id]&&st[o.id].inside};if(typeof homeObjAdd==='function'&&homeObjAdd(add,ctx,o,so,t))continue;add(o.x+o.w+o.y+o.d-.2,()=>hobjDraw(ctx,o,so,t));
     if(o.use||o.k==='tvset')hits.push({w:[o.x+o.w/2,o.y+o.d/2],r:26,type:'hobj',id:o.id})}
   // plantas e abajur
   add(.6+D-.6,()=>plantDraw(ctx,.45,D-.55));add(W-.6+3,()=>plantDraw(ctx,W-.5,L.big?3.2:2.8));
@@ -4587,6 +4587,41 @@ function homeDetails(ctx,L){const {W,D}=L;const lit=night()>.5;const hr=hourNow(
 {const _hs=drawHomeStatic;drawHomeStatic=function(ctx,L,cP){_hs(ctx,L,cP);try{homeDetails(ctx,L)}catch(e){console.error(e)}}}
 /* sombra de contato embaixo de cada móvel */
 {const _hd=hobjDraw;hobjDraw=function(ctx,o,st,t){if(o.k!=='bed'&&o.k!=='rug'&&o.k!=='tvset')shadowOf(ctx,o.x,o.y,o.w,o.d,o.k==='chair'?.12:.16);return _hd(ctx,o,st,t)}}
+
+/* ================== v1.14: sentar certo (sofá e cadeiras em duas camadas) e caminho que não atravessa móveis ================== */
+function sofaBase(ctx,o){const {x,y,w,d}=o;const c='#4f73c9',dk=shade(c,.78),lt=shade(c,1.14);
+  shadowOf(ctx,x,y,w,d,.16);softShadow(ctx,...P(x+w/2,y+d/2),w*26,d*14,.25);
+  box(ctx,x+.06,y+.06,.08,.08,3,'#3a2a20');box(ctx,x+w-.14,y+.06,.08,.08,3,'#3a2a20');
+  box(ctx,x,y,w,d,6,dk,3,shade(c,.9));
+  const bd=.24,n=w>2?3:2,cw=(w-.44)/n;for(let i=0;i<n;i++)box(ctx,x+.22+i*cw+.02,y+.04,cw-.04,d-bd-.02,4,c,9,lt)}
+function sofaOver(ctx,o){const {x,y,w,d}=o;const c='#4f73c9',lt=shade(c,1.14);const bd=.24,n=w>2?3:2,cw=(w-.44)/n;
+  box(ctx,x,y+d-bd,w,bd,13,c,9,lt);for(let i=0;i<n;i++)box(ctx,x+.22+i*cw+.03,y+d-bd-.08,cw-.06,.1,10,shade(c,1.05),11,shade(c,1.2));
+  box(ctx,x,y,.22,d,9,shade(c,.95),9,lt);box(ctx,x+w-.22,y,.22,d,9,shade(c,.95),9,lt);
+  const [ax,ay]=P(x+.4,y+d-bd-.1,20);ctx.save();ctx.translate(ax,ay);ctx.rotate(-.25);rrect(ctx,-4,-4,8,8,2,'#f2c14a');ctx.restore()}
+function chairSeat(ctx,o){const cx=o.cx,cy=o.cy,s=.17,sh=12;const wood='#7a5236',light='#9a6a44';shadowOf(ctx,o.x,o.y,o.w,o.d,.12);
+  for(const [lx,ly] of [[cx-s,cy-s],[cx+s-.05,cy-s],[cx-s,cy+s-.05],[cx+s-.05,cy+s-.05]])box(ctx,lx,ly,.05,.05,sh-2,wood);box(ctx,cx-s,cy-s,s*2,s*2,2,wood,sh-2,light)}
+function chairBack(ctx,o){const cx=o.cx,cy=o.cy,s=.17,sh=12;const wood='#7a5236',light='#9a6a44';const by=o.back==='s'?cy+s-.06:cy-s;
+  box(ctx,cx-s,by,s*2,.06,16,wood,sh,light);for(let k=0;k<2;k++)vx(ctx,cx-s+.04,cx+s-.04,o.back==='s'?by+.06:by,sh+5+k*6,sh+7+k*6,'rgba(0,0,0,.12)')}
+function homeObjAdd(add,ctx,o,so,t){
+  if(o.k==='sofa'&&o.use){const b=o.use[0]+o.use[1];add(b-.15,()=>sofaBase(ctx,o));add(o.x+o.w+o.y+o.d-.2,()=>sofaOver(ctx,o));return true}
+  if(o.k==='chair'&&o.back==='s'){const b=o.cx+o.cy;add(b-.12,()=>chairSeat(ctx,o));add(b+.3,()=>chairBack(ctx,o));return true}
+  if(o.k==='chair'){const b=o.cx+o.cy;add(b-.12,()=>{chairBack(ctx,o);chairSeat(ctx,o)});return true}
+  return false}
+/* chegar no assento pela frente (e sair por ela), sem atravessar encosto nem mesa */
+function objAt(L,p){return L.objs.find(o=>o.k!=='rug'&&p[0]>=o.x-.05&&p[0]<=o.x+o.w+.05&&p[1]>=o.y-.05&&p[1]<=o.y+o.d+.05)}
+function approachCands(g,L,b){const [i,j]=navCell(g,b[0],b[1]);if(navFree(g,i,j))return null;const o=objAt(L,b);const c=[];
+  if(o&&o.k==='sofa')c.push([b[0],o.y-.34],[b[0]-.3,o.y-.34],[b[0]+.3,o.y-.34]);
+  if(o&&o.k==='chair')c.push([o.cx-.48,o.cy],[o.cx+.48,o.cy]);
+  if(o&&o.k==='bed')c.push([o.x+o.w+.34,b[1]],[b[0],o.y+o.d+.34]);
+  if(o&&o.face==='br')c.push([b[0],o.y-.34]);if(o&&(o.face==='fl'||o.face==='fr'))c.push([b[0],o.y+o.d+.34]);
+  for(let r=.35;r<=1.6;r+=.15)for(let a=0;a<8;a++)c.push([b[0]+Math.cos(a*Math.PI/4)*r,b[1]+Math.sin(a*Math.PI/4)*r]);
+  return c.filter(q=>{const [ci,cj]=navCell(g,q[0],q[1]);return navFree(g,ci,cj)})}
+function approachPt(g,L,b){const c=approachCands(g,L,b);return c&&c.length?c[0]:null}
+function tryRoute(g,a,b){const r=navRoute(g,[a,b]);for(let i=1;i<r.length;i++)if(!navLOS(g,r[i-1],r[i]))return null;return r.slice(1)}
+function routeTo(a,b,L){try{const g=homeNav(L);const SA=approachCands(g,L,a)||[null],EB=approachCands(g,L,b)||[null];
+    for(const sa of SA.slice(0,12))for(const eb of EB.slice(0,16)){const from=sa||a,to=eb||b;const mid=tryRoute(g,from,to);if(!mid)continue;
+      const pts=[];if(sa)pts.push(sa);pts.push(...mid);if(eb)pts.push(b);return pts.filter((p,i)=>i===0||Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])>.02)}
+    return navRoute(g,[a,b]).slice(1)}catch(e){return [b]}}
 
 /* ================== MÚSICA (renderizada em áudio, toca no primeiro toque) ================== */
 const Music={el:null,on:(()=>{try{return localStorage.getItem('ceo_music')!=='0'}catch(e){return true}})(),want:false,fade:null,
